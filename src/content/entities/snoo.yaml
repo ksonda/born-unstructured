@@ -1,0 +1,14 @@
+label: the SNOO
+type: object
+description: >
+  A smart bassinet that notices when a baby is upset and rocks him back to calm. An actuator
+  first and a sensor second. Has no way of knowing whether there is a baby in it.
+types: [sosa:Sensor, sosa:Actuator]
+aliases:
+  - the bassinet
+relations:
+  - predicate: observes
+    object: distress-state
+  - predicate: interferesWith
+    object: nanit
+image: things/snoo.jpg

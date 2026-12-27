@@ -19,6 +19,7 @@ export function sparqlPrefixes(idBase: string, vocabBase: string): string {
     'PREFIX owl: <http://www.w3.org/2002/07/owl#>',
     'PREFIX skos: <http://www.w3.org/2004/02/skos/core#>',
     'PREFIX prov: <http://www.w3.org/ns/prov#>',
+    'PREFIX sosa: <http://www.w3.org/ns/sosa/>',
     'PREFIX dcterms: <http://purl.org/dc/terms/>',
     'PREFIX schema: <https://schema.org/>',
   ].join('\n');
@@ -162,6 +163,62 @@ SELECT ?copyLabel ?kindLabel ?sourceLabel (GROUP_CONCAT(?agentLabel; separator="
 }
 GROUP BY ?copyLabel ?kindLabel ?sourceLabel ?when
 ORDER BY STR(?when)`),
+    },
+    {
+      id: 'flagged',
+      title: 'Sensor readings with something wrong with them',
+      note: 'Every reading that carries a qualifier code, and what the 4 a.m. review decided about it. From “Provisional, Subject to Revision.”',
+      query: q(`
+SELECT ?obs ?sensor ?qualifier ?status
+WHERE {
+  ?obs a sosa:Observation ;
+       sosa:madeBySensor ?sensor ;
+       bu:dataQualifierCode ?qualifier ;
+       bu:approvalStatus ?status .
+}
+ORDER BY ?sensor ?qualifier`),
+    },
+    {
+      id: 'last-fed',
+      title: 'When did he last eat, and who says so?',
+      note: 'The reconciled feeding time, with every sensor reading it was worked out from. One of the sources was rejected, and that is part of the evidence.',
+      query: q(`
+SELECT ?inferredFeedTime ?wakeUpNumber ?sourceObs ?sourceSensor ?sourceResult ?sourceStatus
+WHERE {
+  ?claim sosa:observedProperty id:last-fed-time ;
+         sosa:hasSimpleResult ?inferredFeedTime ;
+         bu:wakeUpOrdinal ?wakeUpNumber ;
+         prov:wasDerivedFrom ?sourceObs .
+
+  ?sourceObs sosa:madeBySensor ?sourceSensor ;
+             sosa:hasSimpleResult ?sourceResult ;
+             bu:approvalStatus ?sourceStatus .
+}`),
+    },
+    {
+      id: 'contradictions',
+      title: 'Sensors that disagreed at the same moment',
+      note: 'Pairs of devices reporting at the same time where one was approved and the other was not.',
+      query: q(`
+SELECT ?time ?sensorA ?propA ?resultA ?statusA ?sensorB ?propB ?resultB ?statusB
+WHERE {
+  ?obsA a sosa:Observation ;
+        sosa:resultTime ?time ;
+        sosa:madeBySensor ?sensorA ;
+        sosa:observedProperty ?propA ;
+        sosa:hasSimpleResult ?resultA ;
+        bu:approvalStatus ?statusA .
+
+  ?obsB a sosa:Observation ;
+        sosa:resultTime ?time ;
+        sosa:madeBySensor ?sensorB ;
+        sosa:observedProperty ?propB ;
+        sosa:hasSimpleResult ?resultB ;
+        bu:approvalStatus ?statusB .
+
+  FILTER (?sensorA != ?sensorB && ?statusA != ?statusB)
+  FILTER (STR(?obsA) < STR(?obsB))
+}`),
     },
     {
       id: 'crying',

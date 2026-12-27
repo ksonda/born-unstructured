@@ -1,0 +1,10 @@
+label: radio frequency interference
+type: concept
+description: >
+  Somebody else transmitting in the band your instrument is trying to listen to. The SNOO, but
+  for satellites.
+aliases:
+  - RFI
+relations:
+  - predicate: interferesWith
+    object: smap

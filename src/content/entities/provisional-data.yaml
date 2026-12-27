@@ -1,0 +1,7 @@
+label: provisional data
+type: concept
+description: >
+  Readings published before anybody has reviewed them, and subject to revision.
+relations:
+  - predicate: leadsTo
+    object: approved-record

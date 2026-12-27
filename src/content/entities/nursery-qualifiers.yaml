@@ -1,0 +1,5 @@
+label: the nursery's qualifier codes
+type: concept
+description: >
+  The codes our devices should have used and did not. Assigned by hand, afterward.
+types: [skos:ConceptScheme]

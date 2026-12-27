@@ -1,0 +1,10 @@
+label: microwave emission
+type: concept
+description: >
+  The faint natural radio energy the ground gives off. Changes with how wet the soil is.
+types: [sosa:ObservableProperty]
+relations:
+  - predicate: isA
+    object: proxy-measurement
+  - predicate: proxyFor
+    object: soil-moisture

@@ -1,0 +1,8 @@
+label: blood oxygen
+type: concept
+description: >
+  How much of the hemoglobin in the blood is carrying oxygen. What the sock was built to
+  estimate.
+types: [sosa:ObservableProperty]
+aliases:
+  - SpO2

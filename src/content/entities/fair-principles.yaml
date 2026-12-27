@@ -1,0 +1,12 @@
+label: the FAIR principles
+type: concept
+description: >
+  That research data should be findable, accessible, interoperable and reusable.
+aliases:
+  - FAIR data
+relations:
+  - predicate: isA
+    object: data-standards
+sameAs:
+  - https://en.wikipedia.org/wiki/FAIR_data
+  - https://doi.org/10.1038/sdata.2016.18

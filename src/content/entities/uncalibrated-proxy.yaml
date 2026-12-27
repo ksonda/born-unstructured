@@ -1,0 +1,10 @@
+label: UncalibratedProxy
+type: concept
+description: >
+  The value was inferred from something else, by a model nobody outside the company can inspect.
+types: [skos:Concept]
+relations:
+  - predicate: inScheme
+    object: nursery-qualifiers
+  - predicate: isA
+    object: qualifier-code

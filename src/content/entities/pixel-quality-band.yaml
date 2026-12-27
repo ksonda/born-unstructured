@@ -1,0 +1,13 @@
+label: the pixel quality band
+type: concept
+description: >
+  An extra layer in a satellite image that says, for each pixel, whether it shows the ground, a
+  cloud, a shadow or snow.
+aliases:
+  - QA_PIXEL
+  - cloud mask
+relations:
+  - predicate: isA
+    object: qualifier-code
+sameAs:
+  - https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands

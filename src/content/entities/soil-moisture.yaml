@@ -1,0 +1,5 @@
+label: soil moisture
+type: concept
+description: >
+  How wet the ground is. Hard to measure everywhere at once without a satellite.
+types: [sosa:ObservableProperty]

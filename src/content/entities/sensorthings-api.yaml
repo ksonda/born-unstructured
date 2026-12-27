@@ -1,0 +1,10 @@
+label: the SensorThings API
+type: concept
+description: >
+  An open OGC standard for getting observations out of sensors over the web. Not spoken by anything in the nursery.
+relations:
+  - predicate: isA
+    object: data-standards
+sameAs:
+  - https://en.wikipedia.org/wiki/SensorThings_API
+  - https://www.ogc.org/standards/sensorthings

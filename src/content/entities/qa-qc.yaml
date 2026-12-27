@@ -1,0 +1,7 @@
+label: QA/QC
+type: routine
+description: >
+  Quality assurance and quality control: checking readings against each other, throwing out the
+  bad ones and writing down why. At this house it happens by hand at 4 a.m.
+aliases:
+  - the reconciliation

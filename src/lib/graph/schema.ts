@@ -40,7 +40,7 @@ const alias = z.union([
 /** A prefixed name from one of the standard vocabularies the site publishes with. */
 const standardTerm = z
   .string()
-  .regex(/^(prov|schema|owl|skos|dcterms|rdfs):[A-Za-z][A-Za-z0-9]*$/, 'Use a prefixed name from prov, schema, owl, skos, dcterms or rdfs');
+  .regex(/^(prov|schema|owl|skos|dcterms|rdfs|sosa):[A-Za-z][A-Za-z0-9]*$/, 'Use a prefixed name from prov, schema, owl, skos, dcterms, rdfs or sosa');
 
 /** Year, year and month, or full date: 1969, 1969-05, 1860-04-09. */
 const partialDate = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, 'Dates are YYYY, YYYY-MM or YYYY-MM-DD');
@@ -170,6 +170,41 @@ const assessment = z
   })
   .strict();
 
+export const READING_STATUS_IDS = ['provisional', 'approved', 'rejected'] as const;
+export type ReadingStatusId = (typeof READING_STATUS_IDS)[number];
+
+/** Date, time and offset. Quote it in YAML, or the parser turns it into UTC and loses the offset. */
+export const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * What a device logged, or a value somebody worked out from several devices.
+ * Published as a sosa:Observation. An `observation` above is a person's report.
+ */
+const reading = z
+  .object({
+    id,
+    /** The thing the reading is about. */
+    of: id,
+    /** The property observed, as an entity: "bassinet-occupancy". */
+    property: id,
+    /** The device. Leave it out for a value worked out from other readings. */
+    sensor: id.optional(),
+    /** The value. A full timestamp is published as xsd:dateTime, anything else as text. */
+    result: z.string().optional(),
+    at: z.string().regex(TIMESTAMP, 'Give "at" in quotes with an offset, like "2026-12-26T01:45:00-05:00"').optional(),
+    /** Qualifier codes, as entities: "empty-bassinet". */
+    qualifiers: z.array(id).default([]),
+    status: z.enum(READING_STATUS_IDS).default('provisional'),
+    /** The readings this one was worked out from. */
+    derivedFrom: z.array(id).default([]),
+    /** Which wake-up of the night it belongs to. */
+    wakeUp: z.number().int().positive().optional(),
+    /** Who worked it out. */
+    by: id.optional(),
+    note: z.string().optional(),
+  })
+  .strict();
+
 /** Frontmatter of a Markdown post in src/content/posts/. */
 export const postSchema = z
   .object({
@@ -180,6 +215,7 @@ export const postSchema = z
     /** Extra entities to index. Anything linked in the prose or used in a record is added automatically. */
     mentions: z.array(id).default([]),
     observations: z.array(observation).default([]),
+    readings: z.array(reading).default([]),
     claims: z.array(claim).default([]),
     assessments: z.array(assessment).default([]),
   })

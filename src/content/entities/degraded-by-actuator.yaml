@@ -1,0 +1,10 @@
+label: DegradedByActuator
+type: concept
+description: >
+  One device moved the thing another device was trying to watch.
+types: [skos:Concept]
+relations:
+  - predicate: inScheme
+    object: nursery-qualifiers
+  - predicate: isA
+    object: qualifier-code

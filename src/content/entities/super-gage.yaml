@@ -1,0 +1,12 @@
+label: the super gage
+type: object
+description: >
+  A streamgage that also carries continuous water-quality monitors. Still has less telemetry per
+  square foot than the nursery.
+aliases:
+  - supergage
+relations:
+  - predicate: kindOf
+    object: streamgage
+sameAs:
+  - https://www.usgs.gov/centers/pennsylvania-water-science-center/science/pennsylvania-super-gages

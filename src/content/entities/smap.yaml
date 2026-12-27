@@ -1,0 +1,15 @@
+label: SMAP
+type: object
+description: >
+  NASA's soil moisture satellite. Listens for a faint signal from the ground in a radio band
+  where nobody else is supposed to be talking.
+types: [sosa:Sensor]
+aliases:
+  - Soil Moisture Active Passive
+relations:
+  - predicate: isA
+    object: remote-sensor
+  - predicate: observes
+    object: microwave-emission
+sameAs:
+  - https://en.wikipedia.org/wiki/Soil_Moisture_Active_Passive

@@ -1,0 +1,9 @@
+label: the remote sensor
+type: concept
+description: >
+  Anything that measures a thing without touching it. Satellites, mostly. Also the camera over
+  the bassinet.
+aliases:
+  - remote sensing
+sameAs:
+  - https://en.wikipedia.org/wiki/Remote_sensing

@@ -1,0 +1,10 @@
+label: SubscriptionTruncated
+type: concept
+description: >
+  The record exists, but not on our plan.
+types: [skos:Concept]
+relations:
+  - predicate: inScheme
+    object: nursery-qualifiers
+  - predicate: isA
+    object: qualifier-code

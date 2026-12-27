@@ -1,0 +1,11 @@
+label: the Internet of Water
+type: agent
+description: >
+  A coalition working on how public water data in the U.S. is shared and connected.
+aliases:
+  - IoW
+relations:
+  - predicate: isA
+    object: data-standards
+sameAs:
+  - https://internetofwater.org/

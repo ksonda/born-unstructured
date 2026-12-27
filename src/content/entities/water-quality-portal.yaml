@@ -1,0 +1,12 @@
+label: the Water Quality Portal
+type: concept
+description: >
+  Water quality results from more than 1,700 providers in the U.S., served in one common format called WQX.
+aliases:
+  - WQP
+  - WQX
+relations:
+  - predicate: isA
+    object: data-standards
+sameAs:
+  - https://www.waterqualitydata.us/

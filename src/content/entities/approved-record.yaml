@@ -1,0 +1,8 @@
+label: the approved record
+type: concept
+description: >
+  What is left after a person has gone through the provisional data and accounted for the
+  anomalies.
+relations:
+  - predicate: requires
+    object: qa-qc

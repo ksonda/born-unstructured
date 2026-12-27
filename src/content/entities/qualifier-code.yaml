@@ -1,0 +1,7 @@
+label: the data qualifier code
+type: concept
+description: >
+  A short code attached to a value that says what is wrong with it. The USGS has Eqp for an
+  equipment malfunction, Ice for ice, and e for a value that was edited or estimated.
+sameAs:
+  - https://help.waterdata.usgs.gov/codes-and-parameters/instantaneous-and-daily-value-status-codes

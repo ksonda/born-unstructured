@@ -1,0 +1,7 @@
+label: ground truth
+type: concept
+description: >
+  A direct measurement you trust enough to check the indirect ones against. At this house it is,
+  unusually, the thing overhead.
+sameAs:
+  - https://en.wikipedia.org/wiki/Ground_truth

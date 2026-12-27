@@ -1,0 +1,61 @@
+---
+/**
+ * What the devices logged, and what somebody made of it. One row per reading.
+ * Pass `anchors` on the post that published them: /id/ addresses land on the rows.
+ */
+import type { CompiledGraph, Reading } from '../lib/graph/compile.ts';
+import { READING_STATUSES } from '../lib/graph/jsonld.ts';
+import { pathFor } from '../lib/graph/routes.ts';
+import { withBase } from '../lib/paths.ts';
+import Thing from './Thing.astro';
+
+interface Props {
+  graph: CompiledGraph;
+  readings: Reading[];
+  anchors?: boolean;
+}
+const { graph, readings, anchors = false } = Astro.props;
+
+/** The clock on the device's wall, not the reader's: "Dec 26, 1:45 AM". */
+function clock(iso: string): string {
+  const local = new Date(iso.slice(0, 19) + 'Z');
+  return local.toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+const value = (r: Reading) => (r.result && /^\d{4}-\d{2}-\d{2}T/.test(r.result) ? clock(r.result) : r.result);
+---
+
+<div class="ledger-wrap">
+  <table class="ledger ledger--stack">
+    <thead>
+      <tr>
+        <th scope="col">Time</th>
+        <th scope="col">Source</th>
+        <th scope="col">Reading</th>
+        <th scope="col">Status</th>
+        <th scope="col">Qualifiers</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        readings.map((r) => (
+          <tr id={anchors ? r.id : undefined}>
+            <td data-label="Time">
+              <a href={withBase(pathFor(graph, r.id)!)}>{r.at ? clock(r.at) : r.sensor ? 'Not recorded' : 'Worked out later'}</a>
+            </td>
+            <td data-label="Source">
+              {r.sensor ? <Thing graph={graph} id={r.sensor} inline /> : `${r.derivedFrom.length} readings, reconciled`}
+            </td>
+            <td data-label="Reading">
+              <Thing graph={graph} id={r.property} inline />: {value(r) ?? 'no data'}
+              {r.note && <div class="quiet small">{r.note}</div>}
+            </td>
+            <td data-label="Status">{READING_STATUSES[r.status].label}</td>
+            <td data-label="Qualifiers">
+              {r.qualifiers.length === 0 ? 'None' : r.qualifiers.map((q, i) => [i > 0 && ', ', <Thing graph={graph} id={q} inline />])}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

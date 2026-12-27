@@ -1,0 +1,5 @@
+label: distress state
+type: concept
+description: >
+  Whether the baby is calm or upset, as judged by a bassinet.
+types: [sosa:ObservableProperty]

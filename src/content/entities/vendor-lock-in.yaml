@@ -1,0 +1,6 @@
+label: vendor lock-in
+type: concept
+description: >
+  When leaving a product means leaving your data behind.
+sameAs:
+  - https://en.wikipedia.org/wiki/Vendor_lock-in

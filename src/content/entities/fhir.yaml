@@ -1,0 +1,12 @@
+label: FHIR
+type: concept
+description: >
+  The health care standard for exchanging records. Asks whether an observation is preliminary or final, which is more than any app in the nursery does.
+aliases:
+  - Fast Healthcare Interoperability Resources
+relations:
+  - predicate: isA
+    object: data-standards
+sameAs:
+  - https://hl7.org/fhir/
+  - https://en.wikipedia.org/wiki/Fast_Healthcare_Interoperability_Resources

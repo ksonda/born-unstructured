@@ -19,7 +19,7 @@ try {
   });
 
   console.log(
-    `${graph.posts.length} posts, ${graph.entities.length} things, ${graph.observations.length} observations, ` +
+    `${graph.posts.length} posts, ${graph.entities.length} things, ${graph.observations.length} observations, ${graph.readings.length} readings, ` +
       `${graph.claims.length} claims, ${graph.assessments.length} assessments\n`,
   );
 

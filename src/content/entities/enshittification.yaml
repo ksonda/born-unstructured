@@ -1,0 +1,9 @@
+label: enshittification
+type: concept
+description: >
+  Cory Doctorow's word for how a product gets steadily worse for the people who depend on it,
+  once they depend on it.
+aliases:
+  - platform decay
+sameAs:
+  - https://en.wikipedia.org/wiki/Enshittification

@@ -1,0 +1,6 @@
+label: PROV-O
+type: concept
+description: >
+  The W3C's provenance ontology, and the standard way to say in RDF where something came from.
+sameAs:
+  - https://www.w3.org/TR/prov-o/

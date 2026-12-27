@@ -2,7 +2,7 @@
  * Read-only views over a compiled graph: time travel, current positions,
  * timelines and lookups. Pure functions, shared by the build and the browser.
  */
-import type { Assessment, Claim, CompiledGraph, Entity, Observation, Post } from './compile.ts';
+import type { Assessment, Claim, CompiledGraph, Entity, Observation, Post, Reading } from './compile.ts';
 import { shortDate } from '../format.ts';
 import { stance, type ClaimStatus } from './stances.ts';
 
@@ -27,6 +27,7 @@ export function cutoff(graph: CompiledGraph, through: number): CompiledGraph {
     entities,
     posts,
     observations: graph.observations.filter((o) => o.seq <= through),
+    readings: graph.readings.filter((r) => r.seq <= through),
     claims: graph.claims.filter((c) => c.seq <= through),
     assessments: graph.assessments.filter((a) => a.seq <= through),
   };
@@ -36,6 +37,7 @@ export type GraphRecord =
   | { kind: 'entity'; record: Entity }
   | { kind: 'post'; record: Post }
   | { kind: 'observation'; record: Observation }
+  | { kind: 'reading'; record: Reading }
   | { kind: 'claim'; record: Claim }
   | { kind: 'assessment'; record: Assessment };
 
@@ -44,6 +46,7 @@ export function indexById(graph: CompiledGraph): Map<string, GraphRecord> {
   for (const record of graph.entities) index.set(record.id, { kind: 'entity', record });
   for (const record of graph.posts) index.set(record.id, { kind: 'post', record });
   for (const record of graph.observations) index.set(record.id, { kind: 'observation', record });
+  for (const record of graph.readings) index.set(record.id, { kind: 'reading', record });
   for (const record of graph.claims) index.set(record.id, { kind: 'claim', record });
   for (const record of graph.assessments) index.set(record.id, { kind: 'assessment', record });
   return index;
@@ -108,6 +111,11 @@ export function observationsAbout(graph: CompiledGraph, entityId: string): Obser
   return graph.observations.filter((o) => o.about.includes(entityId));
 }
 
+/** Readings a thing made, was the subject of, or qualifies. */
+export function readingsInvolving(graph: CompiledGraph, entityId: string): Reading[] {
+  return graph.readings.filter((r) => [r.sensor, r.of, r.property, ...r.qualifiers].includes(entityId));
+}
+
 export function refinementsOf(graph: CompiledGraph, claimId: string): Claim[] {
   return graph.claims.filter((c) => c.refines === claimId);
 }
@@ -156,6 +164,7 @@ export function entityTimeline(graph: CompiledGraph, entityId: string): Timeline
 export function contributionOf(graph: CompiledGraph, postId: string) {
   return {
     observations: graph.observations.filter((o) => o.post === postId),
+    readings: graph.readings.filter((r) => r.post === postId),
     claims: graph.claims.filter((c) => c.post === postId),
     assessments: graph.assessments.filter((a) => a.post === postId),
   };

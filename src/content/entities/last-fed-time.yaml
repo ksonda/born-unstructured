@@ -1,0 +1,8 @@
+label: the last feeding time
+type: concept
+description: >
+  When the baby last ate. The question the whole stack was asked and none of it was built to
+  answer.
+types: [sosa:ObservableProperty]
+aliases:
+  - LastFedTime

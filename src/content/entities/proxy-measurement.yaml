@@ -1,0 +1,7 @@
+label: the proxy measurement
+type: concept
+description: >
+  Measuring one thing because the thing you want is hard to measure. Fine with a calibration,
+  risky without one.
+aliases:
+  - surrogate

@@ -1,0 +1,14 @@
+label: the Nanit
+type: object
+description: >
+  An overhead camera. In this house it is a live baby monitor and the closest thing available to
+  ground truth. On our subscription tier, its memory starts at midnight.
+types: [sosa:Sensor]
+aliases:
+  - the camera
+relations:
+  - predicate: isA
+    object: remote-sensor
+  - predicate: observes
+    object: bassinet-occupancy
+image: things/nanit.jpg

@@ -1,0 +1,6 @@
+label: suspended sediment
+type: concept
+description: >
+  How much solid material the water is carrying. Measured by taking samples, which nobody can do
+  every fifteen minutes.
+types: [sosa:ObservableProperty]

@@ -1,0 +1,10 @@
+label: the USGS
+type: agent
+description: >
+  The U.S. Geological Survey. Runs streamgages, publishes what they say right away, and labels
+  it provisional until somebody has checked.
+aliases:
+  - U.S. Geological Survey
+sameAs:
+  - https://www.usgs.gov/
+  - https://en.wikipedia.org/wiki/United_States_Geological_Survey
