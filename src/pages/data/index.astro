@@ -10,6 +10,7 @@ const counts = [
   ['Posts', graph.posts.length],
   ['Things', graph.entities.length],
   ['Observations', graph.observations.length],
+  ['Sensor readings', graph.readings.length],
   ['Claims', graph.claims.length],
   ['Assessments', graph.assessments.length],
 ];
@@ -62,6 +63,10 @@ const files = [
     <p>
       An <strong>observation</strong> is one person's report of something that happened. A <strong>claim</strong> is an interpretation. An{' '}
       <strong>assessment</strong> is one person's position on one claim as of one post.
+    </p>
+    <p>
+      A <strong>sensor reading</strong> is what a device logged, or a value worked out from several of them. It is a <code>sosa:Observation</code>{' '}
+      with an approval status, any qualifier codes, and <code>prov:wasDerivedFrom</code> links to the readings behind it.
     </p>
     <p>
       Claims with a subject, predicate and object are typed <code>rdf:Statement</code>, which describes a triple without asserting it. The

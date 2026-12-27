@@ -1,0 +1,10 @@
+label: heart rate and movement
+type: concept
+description: >
+  What the sock actually has to go on when it says whether the baby is asleep.
+types: [sosa:ObservableProperty]
+relations:
+  - predicate: isA
+    object: proxy-measurement
+  - predicate: proxyFor
+    object: sleep-state

@@ -1,0 +1,6 @@
+label: the data standards effort
+type: concept
+description: >
+  People agreeing on how to describe data so that somebody else can use it without calling them.
+aliases:
+  - data standardization

@@ -1,0 +1,9 @@
+label: the water quality sonde
+type: object
+description: >
+  A bundle of probes left in the water to log things like temperature and turbidity. Will log
+  the inside of a bucket just as carefully.
+types: [sosa:Sensor]
+relations:
+  - predicate: observes
+    object: turbidity

@@ -1,0 +1,5 @@
+label: bassinet occupancy
+type: concept
+description: >
+  Whether there is a baby in the bassinet. Only the camera can tell.
+types: [sosa:ObservableProperty]

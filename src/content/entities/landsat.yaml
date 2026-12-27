@@ -1,0 +1,15 @@
+label: Landsat
+type: object
+description: >
+  A series of satellites that has been photographing the land since 1972. NASA builds and
+  launches them. The USGS runs them and gives the pictures away.
+types: [sosa:Sensor]
+relations:
+  - predicate: isA
+    object: remote-sensor
+  - predicate: observes
+    object: red-and-infrared-light
+sameAs:
+  - https://en.wikipedia.org/wiki/Landsat_program
+  - https://www.usgs.gov/landsat-missions
+image: things/landsat.jpg

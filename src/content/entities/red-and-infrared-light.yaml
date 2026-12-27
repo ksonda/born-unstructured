@@ -1,0 +1,13 @@
+label: red and infrared light
+type: concept
+description: >
+  How much of each comes through or bounces back. Enough to estimate the oxygen in a foot or the
+  health of a field, depending on where it is pointed.
+types: [sosa:ObservableProperty]
+relations:
+  - predicate: isA
+    object: proxy-measurement
+  - predicate: proxyFor
+    object: blood-oxygen
+  - predicate: proxyFor
+    object: vegetation-health

@@ -9,9 +9,11 @@
  *    Positions are never updated in place; a change of mind is a new record.
  *  - Relations declared in the entity registry ARE asserted as bare triples.
  *    Those are household facts ("the dishwasher is in the kitchen"), not theories.
+ *  - A reading is what a device logged, or a value worked out from several. It is a
+ *    sosa:Observation. A bu:Observation is a person's report, and is kept separate.
  */
 import type { CompiledGraph, CopyKind, Relation } from './compile.ts';
-import type { CopyQualifier } from './schema.ts';
+import { TIMESTAMP, type CopyQualifier, type ReadingStatusId } from './schema.ts';
 import { pathFor } from './routes.ts';
 import { STANCES } from './stances.ts';
 
@@ -28,6 +30,7 @@ export function prefixes(graph: CompiledGraph): Record<string, string> {
     prov: 'http://www.w3.org/ns/prov#',
     schema: 'https://schema.org/',
     dcterms: 'http://purl.org/dc/terms/',
+    sosa: 'http://www.w3.org/ns/sosa/',
     xsd: 'http://www.w3.org/2001/XMLSchema#',
   };
 }
@@ -81,6 +84,13 @@ const TYPE_TERMS: Record<string, string> = {
   place: 'Place',
 };
 
+/** Approval statuses for sensor readings, after the ones the USGS uses. */
+export const READING_STATUSES: Record<ReadingStatusId, { term: string; label: string; description: string }> = {
+  provisional: { term: 'Provisional', label: 'Provisional', description: 'As the device reported it. Nobody has reviewed it.' },
+  approved: { term: 'Approved', label: 'Approved', description: 'Reviewed by a person and kept. It can still carry qualifier codes.' },
+  rejected: { term: 'Rejected', label: 'Rejected', description: 'Reviewed by a person and thrown out. It stays on the record.' },
+};
+
 /** Drops empty strings and empty arrays so the output stays readable. */
 function tidy(node: Node): Node {
   return Object.fromEntries(
@@ -93,7 +103,7 @@ function tidy(node: Node): Node {
 
 export interface VocabTerm {
   term: string;
-  kind: 'class' | 'property' | 'stance' | 'copy';
+  kind: 'class' | 'property' | 'stance' | 'copy' | 'status';
   label: string;
   comment: string;
   extra?: Node;
@@ -114,6 +124,7 @@ export function vocabulary(graph: CompiledGraph): VocabTerm[] {
     { term: 'Claim', kind: 'class', label: 'Claim', comment: 'An interpretation or proposition. Recording a claim does not assert it.' },
     { term: 'Assessment', kind: 'class', label: 'Assessment', comment: 'One person’s position on a claim as of one post.' },
     { term: 'Stance', kind: 'class', label: 'Stance', comment: 'A position a person can take on a claim.', extra: { subClassOf: 'skos:Concept' } },
+    { term: 'ApprovalStatus', kind: 'class', label: 'Approval status', comment: 'Where a sensor reading stands in review.', extra: { subClassOf: 'skos:Concept' } },
   ];
   const properties: VocabTerm[] = [
     { term: 'sourcePost', kind: 'property', label: 'source post', comment: 'The post in which a record was published.' },
@@ -123,6 +134,9 @@ export function vocabulary(graph: CompiledGraph): VocabTerm[] {
     { term: 'evidence', kind: 'property', label: 'evidence', comment: 'An observation cited in support of an assessment.' },
     { term: 'refines', kind: 'property', label: 'refines', comment: 'An earlier claim that this claim narrows or replaces.', extra: { subPropertyOf: 'prov:wasDerivedFrom' } },
     { term: 'sequence', kind: 'property', label: 'sequence', comment: 'Position of an assessment in publication order across all posts.' },
+    { term: 'dataQualifierCode', kind: 'property', label: 'data qualifier code', comment: 'A code saying what is wrong with a sensor reading, or what to know before using it.' },
+    { term: 'approvalStatus', kind: 'property', label: 'approval status', comment: 'Whether a sensor reading is provisional, approved or rejected.' },
+    { term: 'wakeUpOrdinal', kind: 'property', label: 'wake-up ordinal', comment: 'Which wake-up of the night a value belongs to, counting from 1.' },
     { term: 'polarity', kind: 'property', label: 'polarity', comment: 'Whether a stance supports, doubts, leaves open or retracts a claim.' },
     { term: 'keeps', kind: 'property', label: 'keeps', comment: 'What survives from the source in a kind of copy.', extra: { '@type': 'owl:AnnotationProperty' } },
     { term: 'changes', kind: 'property', label: 'changes', comment: 'What a kind of copy changes.', extra: { '@type': 'owl:AnnotationProperty' } },
@@ -161,7 +175,14 @@ export function vocabulary(graph: CompiledGraph): VocabTerm[] {
     comment: s.description,
     extra: { polarity: s.polarity, inScheme: 'bu:Stances' },
   }));
-  return [...classes, ...properties, ...predicates, ...copies, ...stances];
+  const statuses: VocabTerm[] = Object.values(READING_STATUSES).map((s) => ({
+    term: s.term,
+    kind: 'status',
+    label: s.label,
+    comment: s.description,
+    extra: { inScheme: 'bu:ApprovalStatuses' },
+  }));
+  return [...classes, ...properties, ...predicates, ...copies, ...stances, ...statuses];
 }
 
 function vocabNodes(graph: CompiledGraph): Node[] {
@@ -169,13 +190,14 @@ function vocabNodes(graph: CompiledGraph): Node[] {
     tidy({
       '@id': `bu:${term.term}`,
       '@type':
-        term.kind === 'class' || term.kind === 'copy' ? 'rdfs:Class' : term.kind === 'property' ? 'rdf:Property' : 'bu:Stance',
+        term.kind === 'class' || term.kind === 'copy' ? 'rdfs:Class' : term.kind === 'property' ? 'rdf:Property' : term.kind === 'status' ? 'bu:ApprovalStatus' : 'bu:Stance',
       label: term.label,
       comment: term.comment,
       ...term.extra,
     }),
   );
   nodes.push({ '@id': 'bu:Stances', '@type': 'skos:ConceptScheme', label: 'Stances' });
+  nodes.push({ '@id': 'bu:ApprovalStatuses', '@type': 'skos:ConceptScheme', label: 'Approval statuses' });
   return nodes;
 }
 
@@ -279,6 +301,31 @@ function recordNodes(graph: CompiledGraph): Node[] {
         sourcePost: `id:${o.post}`,
         datePublished: postFor(o.post),
         page: page(o.id),
+      }),
+    );
+  }
+
+  const iri = (id: string) => ({ '@id': `id:${id}` });
+  const timestamp = (value: string) => ({ '@value': value, '@type': 'xsd:dateTime' });
+  for (const r of graph.readings) {
+    nodes.push(
+      tidy({
+        '@id': `id:${r.id}`,
+        '@type': 'sosa:Observation',
+        'sosa:hasFeatureOfInterest': iri(r.of),
+        'sosa:observedProperty': iri(r.property),
+        'sosa:madeBySensor': r.sensor ? iri(r.sensor) : undefined,
+        'sosa:hasSimpleResult': r.result && TIMESTAMP.test(r.result) ? timestamp(r.result) : r.result,
+        'sosa:resultTime': r.at ? timestamp(r.at) : undefined,
+        'bu:dataQualifierCode': r.qualifiers.map(iri),
+        'bu:approvalStatus': { '@id': `bu:${READING_STATUSES[r.status].term}` },
+        'bu:wakeUpOrdinal': r.wakeUp ? { '@value': String(r.wakeUp), '@type': 'xsd:integer' } : undefined,
+        'prov:wasDerivedFrom': r.derivedFrom.map(iri),
+        attributedTo: r.by ? `id:${r.by}` : undefined,
+        comment: r.note,
+        sourcePost: `id:${r.post}`,
+        datePublished: postFor(r.post),
+        page: page(r.id),
       }),
     );
   }

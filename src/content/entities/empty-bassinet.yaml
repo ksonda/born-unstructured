@@ -1,0 +1,13 @@
+label: EmptyBassinet
+type: concept
+description: >
+  The bassinet logged sleep with nobody in it, because somebody lifted the baby out and forgot
+  to turn it off.
+types: [skos:Concept]
+aliases:
+  - ghost telemetry
+relations:
+  - predicate: inScheme
+    object: nursery-qualifiers
+  - predicate: isA
+    object: qualifier-code

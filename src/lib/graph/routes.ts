@@ -19,6 +19,8 @@ export function pathFor(graph: CompiledGraph, id: string): string | null {
       const post = graph.posts.find((p) => p.id === found.record.post)!;
       return found.record.hasPassage ? `/posts/${post.slug}/#${id}` : `/posts/${post.slug}/#record`;
     }
+    case 'reading':
+      return `/posts/${graph.posts.find((p) => p.id === found.record.post)!.slug}/#${id}`;
     case 'assessment':
       return `/claims/${found.record.claim}/#${id}`;
   }

@@ -1,0 +1,9 @@
+label: SOSA/SSN
+type: concept
+description: >
+  The W3C and OGC ontology for sensors, what they observe, and what they reported. SOSA is the
+  small core and SSN is the rest.
+aliases:
+  - Semantic Sensor Network Ontology
+sameAs:
+  - https://www.w3.org/TR/vocab-ssn/

@@ -44,7 +44,7 @@ Everything downstream is generated. `src/lib/graph/compile.ts` is the one place 
 npm run new -- "The Title of the Post"
 ```
 
-That creates `src/content/posts/the-title-of-the-post.md` as a draft. The file name is the post's slug and identifier. Posts are ordered by date; two posts from the same day go in file-name order, and a numeric prefix such as `00-` sets that order without becoming part of the slug. A post is prose plus up to three kinds of record in the frontmatter:
+That creates `src/content/posts/the-title-of-the-post.md` as a draft. The file name is the post's slug and identifier. Posts are ordered by date; two posts from the same day go in file-name order, and a numeric prefix such as `00-` sets that order without becoming part of the slug. A post is prose plus up to four kinds of record in the frontmatter:
 
 ```yaml
 ---
@@ -57,6 +57,16 @@ observations:                 # something that happened, as one person reports i
     text: "The 3D-printed sloth is called Messy New. Not New Muppy, and not Printed Muppy."
     observedBy: dad
     about: [messy-new, the-authority]
+
+readings:                     # what a device logged, or a value worked out from several
+  - id: reading-snoo-0145
+    of: baby                  # what the reading is about
+    property: distress-state  # what was observed
+    sensor: snoo              # leave out for a worked-out value, and list derivedFrom instead
+    result: "Calm"
+    at: "2026-12-26T01:45:00-05:00"   # in quotes, with an offset
+    qualifiers: [empty-bassinet]
+    status: rejected          # provisional (the default), approved or rejected
 
 claims:                       # an interpretation. Recording it does not assert it.
   - id: claim-messy-lineage
@@ -137,10 +147,11 @@ The build stops, with every problem listed, if a record refers to a thing that i
 | Entity | A recurring person, object, role, routine, concept or place | `src/content/entities/` |
 | Post | A published blog post | `src/content/posts/` |
 | Observation | One person's report of a particular occurrence | post frontmatter |
+| Reading | What a device logged, or a value worked out from several readings | post frontmatter |
 | Claim | An interpretation or proposition | post frontmatter |
 | Assessment | One person's position on a claim as of one post | post frontmatter |
 
-In RDF, a claim with a subject, predicate and object is an `rdf:Statement`: the triple is described and attributed (`prov:wasAttributedTo`) but never asserted. A test confirms that no claimed triple appears as a bare fact in the export. Relations in the entity registry are the opposite: household facts, asserted as plain triples. The site's own terms (`bu:Post`, `bu:Claim`, `bu:Assessment`, `bu:stance`, the stances, your predicates) are published at `/vocab/` and included in the dataset.
+In RDF, a reading is a `sosa:Observation`; a `bu:Observation` is always a person's report. A claim with a subject, predicate and object is an `rdf:Statement`: the triple is described and attributed (`prov:wasAttributedTo`) but never asserted. A test confirms that no claimed triple appears as a bare fact in the export. Relations in the entity registry are the opposite: household facts, asserted as plain triples. The site's own terms (`bu:Post`, `bu:Claim`, `bu:Assessment`, `bu:stance`, the stances, your predicates) are published at `/vocab/` and included in the dataset.
 
 "Current position" is derived: the latest assessment per person per claim. Time travel is by date. Internally each post gets a position in publication order (`seq`), and `cutoff(graph, n)` returns the graph as it stood after the `n`th post. In URLs the explorer and the Ask page use a date instead, `?through=2026-11-11`, meaning the record as of the last post on or before that day. Every record also carries `schema:datePublished` in the RDF.
 

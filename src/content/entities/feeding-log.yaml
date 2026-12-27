@@ -1,0 +1,8 @@
+label: the feeding log
+type: concept
+description: >
+  The primary record of when the baby ate. Kept by tapping a button in an app, on nights when
+  somebody remembers.
+relations:
+  - predicate: documents
+    object: night-feeding

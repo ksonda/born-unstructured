@@ -1,0 +1,19 @@
+label: the Owlet
+type: object
+description: >
+  A pulse-oximetry sock that alerts on breathing or oxygen problems. Bought to fill the gap the
+  SNOO made in the Nanit, and then asked to be a sleep tracker.
+types: [sosa:Sensor]
+aliases:
+  - the sock
+  - the Dream Sock
+relations:
+  - predicate: isA
+    object: remote-sensor
+  - predicate: observes
+    object: red-and-infrared-light
+  - predicate: observes
+    object: heart-rate-and-movement
+  - predicate: coversFor
+    object: nanit
+image: things/owlet.jpg

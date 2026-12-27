@@ -1,0 +1,5 @@
+label: sleep state
+type: concept
+description: >
+  Asleep or awake. Nothing in the nursery measures it directly.
+types: [sosa:ObservableProperty]

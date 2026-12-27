@@ -1,0 +1,9 @@
+label: vegetation health
+type: concept
+description: >
+  How green and dense the plants are. Estimated from orbit with an index called NDVI.
+types: [sosa:ObservableProperty]
+aliases:
+  - NDVI
+sameAs:
+  - https://en.wikipedia.org/wiki/Normalized_difference_vegetation_index

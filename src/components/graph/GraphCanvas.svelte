@@ -260,7 +260,7 @@
 
   function fit(core: Core, animate: boolean) {
     if (core.elements().empty()) return;
-    const padding = 48;
+    const padding = core.width() < 600 ? 20 : 48;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (animate && !reduced) core.animate({ fit: { eles: core.elements(), padding } }, { duration: 220 });
     else core.fit(core.elements(), padding);
@@ -318,7 +318,7 @@
       core = cytoscape({
         container,
         style: stylesheet(),
-        minZoom: 0.3,
+        minZoom: 0.2,
         maxZoom: 2.5,
         userPanningEnabled: interactive,
         userZoomingEnabled: interactive,

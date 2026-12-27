@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import PostGraph from '../../components/graph/PostGraph.svelte';
 import GraphProse from '../../components/GraphProse.astro';
 import PositionTable from '../../components/PositionTable.astro';
+import ReadingTable from '../../components/ReadingTable.astro';
 import Stamp from '../../components/Stamp.astro';
 import Thing from '../../components/Thing.astro';
 import Base from '../../layouts/Base.astro';
@@ -101,6 +102,15 @@ const next = graph.posts.find((p) => p.seq === post.seq + 1);
                 </li>
               ))}
             </ul>
+          </>
+        )
+      }
+
+      {
+        added.readings.length > 0 && (
+          <>
+            <h3>Sensor readings</h3>
+            <ReadingTable graph={graph} readings={added.readings} anchors />
           </>
         )
       }

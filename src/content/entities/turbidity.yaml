@@ -1,0 +1,13 @@
+label: turbidity
+type: concept
+description: >
+  How cloudy the water is. Easy to measure continuously, which is why it gets used to estimate
+  things that are not.
+types: [sosa:ObservableProperty]
+relations:
+  - predicate: isA
+    object: proxy-measurement
+  - predicate: proxyFor
+    object: suspended-sediment
+sameAs:
+  - https://en.wikipedia.org/wiki/Turbidity

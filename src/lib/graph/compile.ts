@@ -8,7 +8,7 @@
  * This module is pure: no file system, no Astro. That keeps it testable and
  * lets the same code run in the build, in the browser and on the command line.
  */
-import type { CopyKindData, EntityData, EntityType, PostData, PredicateData, StanceId } from './schema.ts';
+import type { CopyKindData, EntityData, EntityType, PostData, PredicateData, ReadingStatusId, StanceId } from './schema.ts';
 
 // ---------------------------------------------------------------- input ----
 
@@ -103,6 +103,26 @@ export interface Observation {
   hasPassage: boolean;
 }
 
+/** A sensor's reading, or a value worked out from several. */
+export interface Reading {
+  id: string;
+  of: string;
+  property: string;
+  sensor: string | null;
+  result: string | null;
+  /** ISO timestamp with its original offset. */
+  at: string | null;
+  qualifiers: string[];
+  status: ReadingStatusId;
+  derivedFrom: string[];
+  wakeUp: number | null;
+  by: string | null;
+  note: string;
+  /** Position of the post that published it. */
+  seq: number;
+  post: string;
+}
+
 export interface Claim {
   id: string;
   label: string;
@@ -152,6 +172,7 @@ export interface CompiledGraph {
   entities: Entity[];
   posts: Post[];
   observations: Observation[];
+  readings: Reading[];
   claims: Claim[];
   assessments: Assessment[];
   predicates: Predicate[];
@@ -261,6 +282,7 @@ export function compileGraph(input: CompileInput, options: CompileOptions): Comp
 
   const posts: Post[] = [];
   const observations: Observation[] = [];
+  const readings: Reading[] = [];
   const claims: Claim[] = [];
   const assessments: Assessment[] = [];
   const mentionedIn = new Map<string, number[]>();
@@ -314,6 +336,45 @@ export function compileGraph(input: CompileInput, options: CompileOptions): Comp
         hasPassage,
       });
       [o.observedBy, ...o.about].forEach(mention);
+    }
+
+    // Registered together first, so a reading can be derived from one listed further down.
+    for (const r of data.readings) register(r.id, 'a reading', `${where} reading "${r.id}"`);
+    for (const r of data.readings) {
+      const at = `${where} reading "${r.id}"`;
+      requireEntity(r.of, at, 'feature of interest');
+      requireEntity(r.property, at, 'property');
+      if (r.sensor) requireEntity(r.sensor, at, 'sensor');
+      if (r.by) requirePerson(r.by, at, 'reviewer');
+      for (const id of r.qualifiers) requireEntity(id, at, 'qualifier');
+      if (!r.sensor && r.derivedFrom.length === 0) {
+        problems.push(`${at}: needs either a sensor or the readings it was derived from`);
+      }
+      for (const id of r.derivedFrom) {
+        if (id === r.id) problems.push(`${at}: is derived from itself`);
+        else if (!readings.some((x) => x.id === id) && !data.readings.some((x) => x.id === id)) {
+          problems.push(`${at}: is derived from "${id}", which is not a reading published by this post or an earlier one`);
+        }
+      }
+    }
+    for (const r of data.readings) {
+      readings.push({
+        id: r.id,
+        of: r.of,
+        property: r.property,
+        sensor: r.sensor ?? null,
+        result: r.result ?? null,
+        at: r.at ?? null,
+        qualifiers: unique(r.qualifiers),
+        status: r.status,
+        derivedFrom: unique(r.derivedFrom),
+        wakeUp: r.wakeUp ?? null,
+        by: r.by ?? null,
+        note: r.note ?? '',
+        seq,
+        post: postId,
+      });
+      [r.of, r.property, r.sensor, r.by, ...r.qualifiers].forEach((id) => id && mention(id));
     }
 
     for (const c of data.claims) {
@@ -500,6 +561,7 @@ export function compileGraph(input: CompileInput, options: CompileOptions): Comp
       entities,
       posts,
       observations,
+      readings,
       claims,
       assessments,
       predicates: input.predicates.map((p) => ({ id: p.id, label: p.label, description: p.description, subPropertyOf: p.subPropertyOf })),

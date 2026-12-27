@@ -1,0 +1,9 @@
+label: the streamgage
+type: object
+description: >
+  A station that measures the level and flow of a river, over and over, in one place. Often
+  installed for one purpose and later asked about several others.
+aliases:
+  - stream gauge
+sameAs:
+  - https://en.wikipedia.org/wiki/Stream_gauge
